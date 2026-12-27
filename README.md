@@ -1,30 +1,29 @@
-# Flex_playground
+# Learning Flex with small scanners
 
-This is a repository consisting of many simple flex files which you can explore.
-The final target is to build a lexical analyzer for C.
-<br>
-How to run flex?<br>
-Considering the  folder,"s2", from the repo. .We have the following files:-<br>
-p1.l : File consisting the rules<br>
-p.c : Action file where we access the lexyy() function<br>
-test.c : The text file where we apply the rules we wrote in the p1.l file<br>
-lex.yy.c: A file containing the "actual" C code to execute the rules on the "test.c" file<br>
-<br>
+I started with a rule that recognizes one word. The longer-term goal is a lexical analyzer for C. The [small scanner](s2/) is the easiest place to see how Flex connects a rule to a C program.
 
-Step 1:-<br>
-You have to create the lex.yy.c file from the rule file,i.e, ex1.l.<br>
+## Build the first scanner
 
-Command : lex ex1.l<br>
-You may type "ls" and see if lex.cc.y is created.<br>
-Step 2: You need to compile and create a "executable scanner" ,"scan", by typing the following:-<br>
-Command: cc lex.yy.c p.c -lfl -o scan<br>
--lfl: Default definition of "yywrap"<br>
-This command creates "scan" as executable.<br>
+Use Flex, a C compiler and the Flex runtime library (`libfl`). Run these commands from the repository root. The new files go into a separate build directory so the saved scanner and generated source stay intact.
 
-Final Step: To apply the scanner ,scan, type the following :-<br>
-Command : ./scan <test<br>
+```sh
+mkdir -p build
+flex -o build/lex.yy.c s2/p1.l
+cc build/lex.yy.c s2/p.c -lfl -o build/scan
+./build/scan < s2/test.c
+```
 
-NOTE : Although it is the easiest explanation I can write, it might be difficult for the first time.So please read the whole documentation(info flex) and try applying yourself simultaneously.
+Why does the scanner print `hi` only once?
 
+1. [The driver](s2/p.c) calls `yylex()` once.
+2. The first line of [the test input](s2/test.c) contains `username`.
+3. [The matching rule](s2/p1.l) prints `hi` and immediately returns from `yylex()`. The rest of the input stays unread.
 
+Try removing the return statement in a copy of the rule file and rebuilding. Which characters appear when no explicit rule matches?
 
+## More rules to explore
+
+- [Token categories](type2/myscanner.lex) sketches patterns for identifiers, numbers, keywords and operators.
+- [C scanner rules](practical/lex.l) return token IDs defined in [keywords.h](practical/keywords.h). The [C++ driver](practical/flex_main.cpp) repeatedly calls the scanner and prints token names.
+
+These are experiments at different stages. Build from the rule files and source code for your platform.
